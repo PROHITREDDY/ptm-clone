@@ -1,6 +1,5 @@
 import express from "express";
+import signUp from "../controllers/userControllers.js"
 const router = express.Router();
-router.get("/run",(req,res)=>{
-    res.json({msg:"server running"})
-})
+router.post("/signUp",signUp)
 export default router;
