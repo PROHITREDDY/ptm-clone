@@ -2,14 +2,15 @@ import {z} from "zod";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import User from "../models/usermodels.js"
-export const signUp = async(req,res) =>{
- try{
-    const userSchema = z.object({
+   const userSchema = z.object({
         userName: z.string(),
         email: z.string().email(),
         password: z.string().min(6)
     })
 
+export const signUp = async(req,res) =>{
+ try{
+   
     const result = userSchema.safeParse(req.body);
 
       if (!result.success){
@@ -60,3 +61,48 @@ export const signIn = async(req,res)=>{
     }
       
     }
+    export const update = async(req,res)=>{
+        try{
+               const result = userSchema.safeParse(req.body);
+        if(!result.success){
+          return res.status(401).json({msg: "invalid"});
+        }
+        const {userName, email, password} = req.body;
+        const updateUser = {}
+        if(userName){
+            updateUser.userName = userName;
+        }
+        if(email){
+            updateUser.email = email;
+        }
+        if(password){
+            updateUser.password = await bcrypt.hash(password,10)
+        }
+        await User.findByIdAndUpdate(req.user.id,updateUser)
+         
+        res.status(200).json({msg: "User update successfully"})
+
+        }catch(e){
+            return res.status(500).json({msg:"server error",err: e.message})
+        }
+       
+    }
+
+export const searchUser = async(req, res) =>{
+    try{ 
+        const filter = req.query.filter||"";
+         const users = await User.find({
+            userName:{
+                $regex: filter,
+                $options: "i"
+            }
+         })
+       res.json({users: users.map((u)=>({id:u._id, userName: u.userName}))})
+
+    }catch(e){
+       res.status(500).json(e.message)
+    }
+      
+}
+
+    
